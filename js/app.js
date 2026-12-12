@@ -10,8 +10,6 @@
 
   const sb = supabaseReady ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
 
-  const ocmConfigured = !cfg.OPEN_CHARGE_MAP_API_KEY.startsWith("INDSAET");
-
   const map = L.map("map").setView(cfg.MAP_CENTER, cfg.MAP_ZOOM);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -54,63 +52,65 @@
     return `${type}${kw}`;
   }
 
-  const DK_BOXES = [
-    [57.9, 7.9, 54.4, 13.2],
-    [55.4, 14.5, 54.8, 15.3]
-  ];
-
-  function ocmUrl(bbox) {
-    const params = new URLSearchParams({
-      output: "json",
-      countrycode: cfg.COUNTRY_CODE,
-      maxresults: String(cfg.MAX_RESULTS),
-      compact: "true",
-      verbose: "false",
-      key: cfg.OPEN_CHARGE_MAP_API_KEY
-    });
-    if (bbox) {
-      const [n, w, s, e] = bbox;
-      params.set("boundingbox", `(${n},${w}),(${s},${e})`);
-    }
-    return `${cfg.OCM_BASE_URL}?${params}`;
-  }
-
-  async function fetchPois(bbox, depth) {
-    const res = await fetch(ocmUrl(bbox));
-    if (!res.ok) throw new Error(`Open Charge Map svarerede ${res.status}`);
-    const items = await res.json();
-    if (items.length >= cfg.MAX_RESULTS && depth < 4) {
-      const [n, w, s, e] = bbox;
-      const midLat = (n + s) / 2;
-      const midLon = (w + e) / 2;
-      const quadrants = [
-        [n, w, midLat, midLon],
-        [n, midLon, midLat, e],
-        [midLat, w, s, midLon],
-        [midLat, midLon, s, e]
-      ];
-      const subResults = await Promise.all(quadrants.map((q) => fetchPois(q, depth + 1)));
-      return subResults.flat();
-    }
-    return items;
-  }
-
   async function loadStations() {
-    if (!ocmConfigured) {
-      showPanelMessage(
-        "Open Charge Map API-nøgle mangler. Opret en gratis nøgle på openchargemap.org og indsæt den i js/config.js."
-      );
-      return;
-    }
-    const boxResults = await Promise.all(DK_BOXES.map((b) => fetchPois(b, 0)));
-    const byUuid = new Map();
-    boxResults.flat().forEach((p) => {
-      if (p.UUID && !byUuid.has(p.UUID)) byUuid.set(p.UUID, p);
-    });
-    stations = [...byUuid.values()].filter(
-      (p) => p.AddressInfo && p.AddressInfo.Latitude && p.AddressInfo.Longitude
-    );
+    const res = await fetch(cfg.DATA_URL, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`Kunne ikke hente ladepunkter (${res.status})`);
+    const raw = await res.json();
+    stations = normalizeDataset(raw);
     renderMarkers();
+  }
+
+  function normalizeDataset(raw) {
+    const cols = raw.columns || [];
+    const col = (name) => cols.indexOf(name);
+    const i = {
+      operator: col("Operatør"),
+      title: col("Stationsnavn"),
+      address: col("Adresse"),
+      zip: col("Postnr"),
+      city: col("By"),
+      lat: col("Breddegrad"),
+      lon: col("Længdegrad"),
+      evse: col("EVSE-ID"),
+      kw: col("Maks. effekt (kW)"),
+      acdc: col("AC/DC"),
+      status: col("Status")
+    };
+    if (i.lat < 0 || i.lon < 0 || i.kw < 0) {
+      throw new Error("Datasættet har ikke det forventede format (kolonner mangler).");
+    }
+    const byStation = new Map();
+    (raw.data || []).forEach((row) => {
+      if (i.status >= 0 && row[i.status] && row[i.status] !== "I drift") return;
+      const lat = row[i.lat];
+      const lon = row[i.lon];
+      if (typeof lat !== "number" || typeof lon !== "number") return;
+      const key = `${row[i.title] || row[i.operator]}|${row[i.address] || ""}|${row[i.zip] || ""}`;
+      let s = byStation.get(key);
+      if (!s) {
+        s = {
+          UUID: key,
+          AddressInfo: {
+            Title: row[i.title] || row[i.operator],
+            AddressLine1: row[i.address],
+            Town: row[i.city],
+            Postcode: row[i.zip],
+            Latitude: lat,
+            Longitude: lon
+          },
+          OperatorInfo: { Title: row[i.operator] },
+          Connections: []
+        };
+        byStation.set(key, s);
+      }
+      const kw = row[i.kw] || 0;
+      const label = row[i.acdc] || "Ukendt";
+      const exists = s.Connections.some((c) => c.ConnectionType.Title === label && c.PowerKW === kw);
+      if (!exists) {
+        s.Connections.push({ ConnectionType: { Title: label }, PowerKW: kw });
+      }
+    });
+    return [...byStation.values()];
   }
 
   function maxPowerOf(station) {

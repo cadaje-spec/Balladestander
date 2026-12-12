@@ -1,0 +1,47 @@
+name: Opdater ladepunkter
+
+on:
+  schedule:
+    - cron: "27 4,16 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "data/**"
+      - ".github/**"
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Hent datasæt fra Ladekort for Danmark
+        run: |
+          mkdir -p data
+          curl -sfL --retry 3 --max-time 120 \
+            -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" \
+            -H "Accept: application/json,*/*" \
+            https://ditladekort.dk/data/alle_ladepunkter.json \
+            -o data/alle_ladepunkter.json
+
+      - name: Valider datasæt
+        run: |
+          jq -e '.columns | index("Breddegrad") and index("Længdegrad") and index("Maks. effekt (kW)")' \
+            data/alle_ladepunkter.json > /dev/null
+          echo "Datasæt OK: $(jq '.data | length' data/alle_ladepunkter.json) ladepunkter"
+
+      - name: Commit hvis ændret
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git add data/alle_ladepunkter.json
+            git commit -m "Opdater ladepunkter-datasæt ($(date -u +%F))"
+            git push
+          else
+            echo "Ingen ændringer i datasættet."
+          fi

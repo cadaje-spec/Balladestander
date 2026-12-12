@@ -4,17 +4,17 @@ Kort over danske ladestationer med skiltet ladeeffekt – og brugerrapporterede 
 
 ## Teknologi
 
-- Statisk site (HTML/CSS/vanilla JS) – kan hostes hvor som helst, fx GitHub Pages
+- Statisk site (HTML/CSS/vanilla JS) – hostes på GitHub Pages
 - [Leaflet](https://leafletjs.com/) + OpenStreetMap til kortet
-- [Open Charge Map](https://openchargemap.org) til ladestationsdata (effekt, stiktyper, operatør)
+- [Ladekort for Danmark](https://ditladekort.dk) (Drivkraft Danmark) som datakilde – det nationale AFIR-register med alle offentlige ladepunkter i Danmark, opdateret to gange dagligt
+- GitHub Action henter datasættet dagligt og committer det som statisk fil (`data/alle_ladepunkter.json`)
 - [Supabase](https://supabase.com) til delte brugerrapporter om reel ladeeffekt
 
 ## Opsætning
 
-### 1. Open Charge Map API-nøgle
+### 1. Ladestationsdata (automatisk)
 
-1. Opret en gratis konto på <https://www.openchargemap.org/develop/apps> og lav en app for at få en API-nøgle.
-2. Indsæt nøglen i `js/config.js` under `OPEN_CHARGE_MAP_API_KEY`.
+GitHub Action'en `.github/workflows/update-ladepunkter.yml` henter datasættet fra ditladekort.dk hver nat og ved push til `main`, og committer det til `data/alle_ladepunkter.json`. Intet at konfigurere.
 
 ### 2. Supabase (delte effekt-rapporter)
 
@@ -37,5 +37,4 @@ Sitet er 100 % statisk. Med GitHub Pages:
 
 - Godkendelse (Supabase Auth) hvis man vil begrænse spam af rapporter
 - Rate limiting / moderering af rapporter
-- Automatisk synkronisering af ladestationsdata (fx via GitHub Action, der henter fra OCM dagligt)
-- Filtrering på operatør og stiktype
+- Filtrering på stiktype
