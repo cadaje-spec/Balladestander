@@ -1,4 +1,4 @@
-# baLadestander.dk
+# BalLadestander.dk
 
 Kort over danske ladestationer med skiltet ladeeffekt – og brugerrapporterede **reelle** ladeeffekter, så man kan se, om man faktisk får den effekt, standeren skilter med.
 
