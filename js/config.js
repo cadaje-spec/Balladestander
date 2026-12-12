@@ -4,7 +4,7 @@ window.BALADESTANDER_CONFIG = {
   SUPABASE_URL: "https://inwxvxapfmkrsvpxymow.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_HKtf3XI2VWdw7qUC6B3Jgg_00OldYTN",
 
-  ADSENSE_CLIENT: "",
+  ADSENSE_CLIENT: "ca-pub-8275860360136202",
   ADSENSE_SLOT_PANEL: "",
   ADSENSE_SLOT_FOOTER: "",
 
