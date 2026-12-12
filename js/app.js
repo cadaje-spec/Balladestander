@@ -39,13 +39,6 @@
     return "bad";
   }
 
-  function ratioText(ratio) {
-    const pct = Math.round(ratio * 100);
-    if (pct >= 90) return `${pct}% af skiltet effekt – som forventet`;
-    if (pct >= 60) return `${pct}% af skiltet effekt – under forventning`;
-    return `${pct}% af skiltet effekt – markant under skiltet`;
-  }
-
   function connLabel(conn) {
     const type = (conn.ConnectionType && conn.ConnectionType.Title) || "Ukendt stik";
     const kw = conn.PowerKW ? ` – ${conn.PowerKW} kW` : "";
@@ -184,11 +177,13 @@
         if (rep && kw > 0) {
           const ratio = rep.avg / kw;
           const pct = Math.round(ratio * 100);
+          const avg = rep.avg.toFixed(1).replace(".", ",");
+          const countTxt = `${rep.count} måling${rep.count > 1 ? "er" : ""}`;
           inner += `
             <div class="bar-wrap"><div class="bar"><div style="width:${Math.min(pct, 100)}%"></div></div></div>
-            <div class="ratio ${ratioClass(ratio)}">${ratioText(ratio)} · ${rep.count} rapport${rep.count > 1 ? "er" : ""}</div>`;
+            <div class="ratio ${ratioClass(ratio)}">Gns. <strong>${avg} kW</strong> mod ${kw} kW · ${pct}% · ${countTxt}</div>`;
         } else if (kw > 0) {
-          inner += `<div class="ratio unknown">Ingen rapporter endnu – vær den første!</div>`;
+          inner += `<div class="ratio unknown">Ingen målinger endnu – vær den første!</div>`;
         }
         return `<div class="power-row">${inner}</div>`;
       })
