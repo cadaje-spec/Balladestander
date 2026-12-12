@@ -297,6 +297,37 @@
 
   document.getElementById("min-power").addEventListener("change", renderMarkers);
 
+  function initAds() {
+    const client = cfg.ADSENSE_CLIENT;
+    if (!client || !client.startsWith("ca-pub-")) {
+      ["panel-ad", "footer-ad"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      });
+      return;
+    }
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
+    script.crossOrigin = "anonymous";
+    document.head.appendChild(script);
+    window.adsbygoogle = window.adsbygoogle || [];
+    const slots = { "panel-ad": cfg.ADSENSE_SLOT_PANEL, "footer-ad": cfg.ADSENSE_SLOT_FOOTER };
+    Object.entries(slots).forEach(([id, slot]) => {
+      const host = document.getElementById(id);
+      if (!host || !slot) return;
+      const ins = document.createElement("ins");
+      ins.className = "adsbygoogle";
+      ins.style.display = "block";
+      ins.setAttribute("data-ad-client", client);
+      ins.setAttribute("data-ad-slot", slot);
+      ins.setAttribute("data-ad-format", "auto");
+      ins.setAttribute("data-full-width-responsive", "true");
+      host.appendChild(ins);
+      window.adsbygoogle.push({});
+    });
+  }
+
   document.getElementById("locate").addEventListener("click", () => {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
@@ -324,6 +355,7 @@
   });
 
   (async function init() {
+    initAds();
     try {
       await Promise.all([loadStations(), loadReports()]);
       if (activeStation) openPanel(activeStation);

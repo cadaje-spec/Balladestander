@@ -1,0 +1,2 @@
+# Udfyldes naar din Google AdSense-konto er godkendt. Format:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
