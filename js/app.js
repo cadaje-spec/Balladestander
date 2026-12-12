@@ -54,13 +54,12 @@
     return `${type}${kw}`;
   }
 
-  async function loadStations() {
-    if (!ocmConfigured) {
-      showPanelMessage(
-        "Open Charge Map API-nøgle mangler. Opret en gratis nøgle på openchargemap.org og indsæt den i js/config.js."
-      );
-      return;
-    }
+  const DK_BOXES = [
+    [57.9, 7.9, 54.4, 13.2],
+    [55.4, 14.5, 54.8, 15.3]
+  ];
+
+  function ocmUrl(bbox) {
     const params = new URLSearchParams({
       output: "json",
       countrycode: cfg.COUNTRY_CODE,
@@ -69,9 +68,43 @@
       verbose: "false",
       key: cfg.OPEN_CHARGE_MAP_API_KEY
     });
-    const res = await fetch(`${cfg.OCM_BASE_URL}?${params}`);
+    if (bbox) params.set("boundingbox", bbox.join(","));
+    return `${cfg.OCM_BASE_URL}?${params}`;
+  }
+
+  async function fetchPois(bbox, depth) {
+    const res = await fetch(ocmUrl(bbox));
     if (!res.ok) throw new Error(`Open Charge Map svarerede ${res.status}`);
-    stations = (await res.json()).filter(
+    const items = await res.json();
+    if (items.length >= cfg.MAX_RESULTS && depth < 4) {
+      const [n, w, s, e] = bbox;
+      const midLat = (n + s) / 2;
+      const midLon = (w + e) / 2;
+      const quadrants = [
+        [n, w, midLat, midLon],
+        [n, midLon, midLat, e],
+        [midLat, w, s, midLon],
+        [midLat, midLon, s, e]
+      ];
+      const subResults = await Promise.all(quadrants.map((q) => fetchPois(q, depth + 1)));
+      return subResults.flat();
+    }
+    return items;
+  }
+
+  async function loadStations() {
+    if (!ocmConfigured) {
+      showPanelMessage(
+        "Open Charge Map API-nøgle mangler. Opret en gratis nøgle på openchargemap.org og indsæt den i js/config.js."
+      );
+      return;
+    }
+    const boxResults = await Promise.all(DK_BOXES.map((b) => fetchPois(b, 0)));
+    const byUuid = new Map();
+    boxResults.flat().forEach((p) => {
+      if (p.UUID && !byUuid.has(p.UUID)) byUuid.set(p.UUID, p);
+    });
+    stations = [...byUuid.values()].filter(
       (p) => p.AddressInfo && p.AddressInfo.Latitude && p.AddressInfo.Longitude
     );
     renderMarkers();
