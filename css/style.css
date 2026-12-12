@@ -143,6 +143,36 @@ main { position: relative; flex: 1; display: flex; min-height: 0; }
 
 .user-pin { background: transparent; border: none; }
 
+.article {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+  line-height: 1.65;
+  overflow-y: auto;
+}
+
+.article h1 { font-size: 1.7rem; margin-bottom: 0.75rem; line-height: 1.3; }
+.article h2 { font-size: 1.15rem; margin: 1.75rem 0 0.5rem; }
+.article p, .article li { color: var(--text); font-size: 0.97rem; }
+.article p { margin-bottom: 0.75rem; }
+.article ul, .article ol { margin: 0.5rem 0 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.article a { color: var(--accent2); }
+.article .lead { color: var(--muted); font-size: 1.05rem; }
+.article strong { color: #fff; }
+
+.cta-box {
+  margin-top: 2rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+.cta-box h2 { margin-top: 0; }
+.cta-box a { color: var(--accent); font-weight: 600; }
+
+body:has(.article) { height: auto; min-height: 100vh; }
+main.article { display: block; }
+
 footer {
   padding: 0.5rem 1rem;
   font-size: 0.75rem;
