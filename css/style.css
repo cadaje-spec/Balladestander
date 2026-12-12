@@ -33,8 +33,9 @@ body {
   z-index: 1000;
 }
 
-.brand h1 { font-size: 1.25rem; }
+.brand h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 0.35rem; }
 .brand .accent { color: var(--accent); }
+.logo-icon { flex-shrink: 0; margin-top: 2px; }
 .tagline { font-size: 0.8rem; color: var(--muted); }
 
 .controls {
