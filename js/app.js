@@ -68,7 +68,10 @@
       verbose: "false",
       key: cfg.OPEN_CHARGE_MAP_API_KEY
     });
-    if (bbox) params.set("boundingbox", bbox.join(","));
+    if (bbox) {
+      const [n, w, s, e] = bbox;
+      params.set("boundingbox", `(${n},${w}),(${s},${e})`);
+    }
     return `${cfg.OCM_BASE_URL}?${params}`;
   }
 
