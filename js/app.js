@@ -328,10 +328,36 @@
     });
   }
 
+  let userMarker = null;
+  let userAccuracy = null;
+
   document.getElementById("locate").addEventListener("click", () => {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
-      (pos) => map.setView([pos.coords.latitude, pos.coords.longitude], 14),
+      (pos) => {
+        const latlng = [pos.coords.latitude, pos.coords.longitude];
+        if (userMarker) map.removeLayer(userMarker);
+        if (userAccuracy) map.removeLayer(userAccuracy);
+        userMarker = L.marker(latlng, {
+          icon: L.divIcon({
+            className: "user-pin",
+            html: '<svg width="28" height="40" viewBox="0 0 28 40" xmlns="http://www.w3.org/2000/svg"><path d="M14 0C6.3 0 0 6.3 0 14c0 10.5 14 26 14 26s14-15.5 14-26C28 6.3 21.7 0 14 0z" fill="#60a5fa" stroke="#0f1420" stroke-width="2"/><circle cx="14" cy="14" r="5" fill="#0f1420"/></svg>',
+            iconSize: [28, 40],
+            iconAnchor: [14, 40]
+          }),
+          zIndexOffset: 1000
+        }).addTo(map).bindTooltip("Din position");
+        if (pos.coords.accuracy && pos.coords.accuracy > 0) {
+          userAccuracy = L.circle(latlng, {
+            radius: pos.coords.accuracy,
+            color: "#60a5fa",
+            weight: 1,
+            fillColor: "#60a5fa",
+            fillOpacity: 0.08
+          }).addTo(map);
+        }
+        map.setView(latlng, 14);
+      },
       () => alert("Kunne ikke hente din position."),
       { enableHighAccuracy: true, timeout: 8000 }
     );

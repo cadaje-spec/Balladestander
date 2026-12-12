@@ -140,6 +140,8 @@ main { position: relative; flex: 1; display: flex; min-height: 0; }
 .ad-box { margin-top: 0.75rem; text-align: center; }
 .ad-box:empty { display: none; }
 
+.user-pin { background: transparent; border: none; }
+
 footer {
   padding: 0.5rem 1rem;
   font-size: 0.75rem;
