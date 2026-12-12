@@ -29,7 +29,7 @@ Anon-nøglen er beregnet til at ligge i klienten – RLS-politikkerne i `schema.
 Sitet er 100 % statisk. Med GitHub Pages:
 
 1. Skub repoet til GitHub og aktivér *Settings → Pages* (deploy fra `main`).
-2. Tilføj domænet under *Pages → Custom domain*: `www.baladestander.dk`.
+2. Tilføj domænet under *Pages → Custom domain*: `www.balladestander.dk`.
 3. Hos din DNS-udbyder sættes en CNAME for `www` til `<bruger>.github.io` (og evt. en A/ALIAS-post for roddomænet).
 4. Tjek *Enforce HTTPS* når certifikatet er udstedt.
 
