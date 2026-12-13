@@ -210,6 +210,7 @@ footer {
   border-top: 1px solid var(--border);
 }
 footer a { color: var(--accent2); }
+footer .copyright { margin-top: 0.4rem; opacity: 0.75; }
 
 @media (max-width: 640px) {
   #panel {
