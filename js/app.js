@@ -221,7 +221,7 @@
         <h3>Rapportér din reelle effekt</h3>
         <label for="rf-conn">Stik du brugte</label>
         <select id="rf-conn">${options}</select>
-        <label for="rf-actual">Hvad ladede du reelt med? (kW)</label>
+        <label for="rf-actual">Maks. ladeeffekt – hvad var det højeste tal du så? (kW)</label>
         <input id="rf-actual" type="number" step="0.1" min="0" max="500" required placeholder="fx 43.5" />
         <label for="rf-vehicle">Bil (valgfri)</label>
         <input id="rf-vehicle" type="text" maxlength="60" placeholder="fx Kia EV6" />
