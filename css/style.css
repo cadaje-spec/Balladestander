@@ -40,15 +40,17 @@ body {
   margin-top: 2px;
   max-width: 30vw;
   height: auto;
-  animation: car-park-in 2.8s both;
+  animation: car-park-in 5.5s both;
 }
 @keyframes car-park-in {
-  0% { transform: translateX(calc(-100% - 8vw)); animation-timing-function: cubic-bezier(0.35, 0.05, 0.45, 1); }
-  50% { transform: translateX(calc(100vw + 12%)); animation-timing-function: ease-in-out; }
-  62% { transform: translateX(calc(100vw + 12%)); animation-timing-function: cubic-bezier(0.55, 0, 0.35, 1); }
-  88% { transform: translateX(-0.35em); animation-timing-function: ease-in-out; }
-  94% { transform: translateX(0.18em); }
-  100% { transform: translateX(0); }
+  0% { transform: translateX(calc(-100% - 8vw)) scaleX(1); animation-timing-function: cubic-bezier(0.4, 0.05, 0.5, 1); }
+  45% { transform: translateX(calc(100vw + 12%)) scaleX(1); animation-timing-function: linear; }
+  55% { transform: translateX(calc(100vw + 12%)) scaleX(1); animation-timing-function: ease-in-out; }
+  61% { transform: translateX(calc(100vw + 12%)) scaleX(-1); animation-timing-function: cubic-bezier(0.55, 0, 0.35, 1); }
+  82% { transform: translateX(-0.35em) scaleX(-1); animation-timing-function: ease-in-out; }
+  88% { transform: translateX(0.18em) scaleX(-1); animation-timing-function: ease-in-out; }
+  92% { transform: translateX(0.18em) scaleX(1); animation-timing-function: ease-in-out; }
+  100% { transform: translateX(0) scaleX(1); }
 }
 @media (prefers-reduced-motion: reduce) {
   .logo-icon { animation: none; }
