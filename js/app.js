@@ -296,6 +296,30 @@
 
   document.getElementById("min-power").addEventListener("change", renderMarkers);
 
+  (function initSaveApp() {
+    const wrap = document.querySelector(".save-app");
+    const btn = document.getElementById("save-app-btn");
+    const help = document.getElementById("save-app-help");
+    if (!wrap || !btn || !help) return;
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    if (window.matchMedia("(display-mode: standalone)").matches) {
+      wrap.style.display = "none";
+      return;
+    }
+    btn.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt = null;
+      } else {
+        help.hidden = !help.hidden;
+      }
+    });
+  })();
+
   function initAds() {
     const client = cfg.ADSENSE_CLIENT;
     if (!client || !client.startsWith("ca-pub-")) {
