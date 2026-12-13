@@ -211,6 +211,10 @@
     document.getElementById("panel-content").innerHTML = `
       <h2>${station.AddressInfo.Title || "Ladestander"}</h2>
       <div class="meta">${operator ? operator + " · " : ""}${lines || "Ukendt placering"}</div>
+      <div class="nav-row">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=${station.AddressInfo.Latitude},${station.AddressInfo.Longitude}&travelmode=driving" target="_blank" rel="noopener">🧭 Navigér – Google Maps</a>
+        <a href="https://maps.apple.com/?daddr=${station.AddressInfo.Latitude},${station.AddressInfo.Longitude}&dirflg=d" target="_blank" rel="noopener">🍎 Apple Maps</a>
+      </div>
       ${rows || '<div class="ratio unknown">Ingen effektdata for denne stander.</div>'}
       ${reportsList}
       <form id="report-form" class="report-form">
