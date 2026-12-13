@@ -56,6 +56,7 @@ body {
   .logo-icon { animation: none; }
 }
 .tagline { font-size: 0.8rem; color: var(--muted); }
+.tagline.sub { font-size: 0.72rem; margin-top: 0.15rem; opacity: 0.85; }
 
 .controls {
   display: flex;
