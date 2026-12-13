@@ -246,12 +246,12 @@ footer .copyright { margin-top: 0.4rem; opacity: 0.75; }
 
 @media (max-width: 640px) {
   #panel {
-    top: auto;
-    bottom: 0;
+    top: 0;
+    bottom: auto;
     right: 0;
     left: 0;
     width: 100%;
-    max-height: 65vh;
-    border-radius: 10px 10px 0 0;
+    max-height: 80vh;
+    border-radius: 0 0 10px 10px;
   }
 }
