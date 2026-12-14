@@ -9,8 +9,16 @@ create table if not exists power_reports (
   advertised_kw numeric,
   actual_kw numeric not null check (actual_kw >= 0 and actual_kw <= 500),
   vehicle text,
+  battery_pct smallint check (battery_pct is null or (battery_pct >= 0 and battery_pct <= 100)),
+  preheated boolean,
+  shared boolean,
   created_at timestamptz not null default now()
 );
+
+-- Til eksisterende tabeller (kør én gang):
+alter table power_reports add column if not exists battery_pct smallint;
+alter table power_reports add column if not exists preheated boolean;
+alter table power_reports add column if not exists shared boolean;
 
 create index if not exists idx_power_reports_station on power_reports (station_uuid);
 

@@ -158,8 +158,10 @@
     const all = reportsByStation[station.UUID] || [];
     const list = label ? all.filter((r) => r.connection_label === label) : all;
     if (!list.length) return null;
-    const avg = list.reduce((s, r) => s + Number(r.actual_kw), 0) / list.length;
-    return { avg, count: list.length, list };
+    const values = list.map((r) => Number(r.actual_kw)).sort((a, b) => a - b);
+    const mid = Math.floor(values.length / 2);
+    const median = values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+    return { median, count: list.length, list };
   }
 
   function openPanel(station) {
@@ -175,13 +177,13 @@
         const kw = c.PowerKW || 0;
         let inner = `<div class="head"><strong>${label}</strong></div>`;
         if (rep && kw > 0) {
-          const ratio = rep.avg / kw;
+          const ratio = rep.median / kw;
           const pct = Math.round(ratio * 100);
-          const avg = rep.avg.toFixed(1).replace(".", ",");
+          const median = rep.median.toFixed(1).replace(".", ",");
           const countTxt = `${rep.count} måling${rep.count > 1 ? "er" : ""}`;
           inner += `
             <div class="bar-wrap"><div class="bar"><div style="width:${Math.min(pct, 100)}%"></div></div></div>
-            <div class="ratio ${ratioClass(ratio)}">Gns. <strong>${avg} kW</strong> mod ${kw} kW · ${pct}% · ${countTxt}</div>`;
+            <div class="ratio ${ratioClass(ratio)}">Typisk <strong>${median} kW</strong> mod ${kw} kW · ${pct}% · ${countTxt}</div>`;
         } else if (kw > 0) {
           inner += `<div class="ratio unknown">Ingen målinger endnu – vær den første!</div>`;
         }
@@ -194,12 +196,15 @@
       if (!all.length) return "";
       const items = all
         .slice(0, 8)
-        .map(
-          (r) =>
-            `<li>${Number(r.actual_kw)} kW mod ${r.advertised_kw} kW${
-              r.vehicle ? ` · ${r.vehicle}` : ""
-            }</li>`
-        )
+        .map((r) => {
+          const parts = [`${Number(r.actual_kw)} kW mod ${r.advertised_kw} kW`];
+          if (r.battery_pct != null) parts.push(`${r.battery_pct} % batteri`);
+          if (r.preheated === true) parts.push("forvarmet");
+          else if (r.preheated === false) parts.push("koldt");
+          if (r.shared === true) parts.push("delt effekt");
+          if (r.vehicle) parts.push(r.vehicle);
+          return `<li>${parts.join(" · ")}</li>`;
+        })
         .join("");
       return `<div class="reports-list">Seneste rapporter:<ul>${items}</ul></div>`;
     })();
@@ -223,6 +228,23 @@
         <select id="rf-conn">${options}</select>
         <label for="rf-actual">Maks. ladeeffekt – hvad var det højeste tal du så? (kW)</label>
         <input id="rf-actual" type="number" step="0.1" min="0" max="500" required placeholder="fx 43.5" />
+        <label for="rf-soc">Batteriniveau ved målingen (%)</label>
+        <div class="soc-row">
+          <input id="rf-soc" type="range" min="0" max="100" step="1" value="50" />
+          <span id="rf-soc-val">50 %</span>
+        </div>
+        <label>Batteriet forvarmet?</label>
+        <div class="choice-row" role="radiogroup" aria-label="Batteriet forvarmet">
+          <label><input type="radio" name="rf-pre" value="ja" /> Ja</label>
+          <label><input type="radio" name="rf-pre" value="nej" /> Nej</label>
+          <label><input type="radio" name="rf-pre" value="vedikke" checked /> Ved ikke</label>
+        </div>
+        <label>Ladede andre biler samtidig?</label>
+        <div class="choice-row" role="radiogroup" aria-label="Andre biler ladede samtidig">
+          <label><input type="radio" name="rf-shared" value="ja" /> Ja</label>
+          <label><input type="radio" name="rf-shared" value="nej" /> Nej</label>
+          <label><input type="radio" name="rf-shared" value="vedikke" checked /> Ved ikke</label>
+        </div>
         <label for="rf-vehicle">Bil (valgfri)</label>
         <input id="rf-vehicle" type="text" maxlength="60" placeholder="fx Kia EV6" />
         <button type="submit">Indrapportér</button>
@@ -242,6 +264,11 @@
     };
     connSelect.addEventListener("change", updateAdvertised);
     updateAdvertised();
+
+    const socInput = document.getElementById("rf-soc");
+    socInput.addEventListener("input", () => {
+      document.getElementById("rf-soc-val").textContent = `${socInput.value} %`;
+    });
 
     document.getElementById("report-form").addEventListener("submit", submitReport);
   }
@@ -263,24 +290,49 @@
       setFormMsg("Delt rapportering kræver en Supabase-opsætning (se README.md).", "err");
       return;
     }
-    const btn = e.target.querySelector("button[type=submit]");
-    btn.disabled = true;
     const conn = (activeStation.Connections || [])[document.getElementById("rf-conn").value] || {};
     const actualKw = Number(document.getElementById("rf-actual").value);
+    if (conn.PowerKW > 0 && actualKw > conn.PowerKW) {
+      setFormMsg(`Skiltet maksimum er ${conn.PowerKW} kW – tallet kan ikke være højere. Er du sikker på, at du aflæste det rigtige stik/stander?`, "err");
+      return;
+    }
+    const lastReportAt = Number(localStorage.getItem("lastReportAt") || 0);
+    const sinceLast = Date.now() - lastReportAt;
+    if (sinceLast < 60000) {
+      setFormMsg(`Vent venligst ${Math.ceil((60000 - sinceLast) / 1000)} sekunder mellem rapporter.`, "err");
+      return;
+    }
+    const btn = e.target.querySelector("button[type=submit]");
+    btn.disabled = true;
     const vehicle = document.getElementById("rf-vehicle").value.trim();
-    const { error } = await sb.from("power_reports").insert({
+    const socVal = Number(document.getElementById("rf-soc").value);
+    const radioVal = (name) => {
+      const el = document.querySelector(`input[name=${name}]:checked`);
+      return !el || el.value === "vedikke" ? null : el.value === "ja";
+    };
+    const extra = {
+      battery_pct: Number.isFinite(socVal) ? socVal : null,
+      preheated: radioVal("rf-pre"),
+      shared: radioVal("rf-shared")
+    };
+    const base = {
       station_uuid: activeStation.UUID,
       station_title: activeStation.AddressInfo.Title || null,
       connection_label: connLabel(conn),
       advertised_kw: conn.PowerKW || null,
       actual_kw: actualKw,
       vehicle: vehicle || null
-    });
+    };
+    let { error } = await sb.from("power_reports").insert({ ...base, ...extra });
+    if (error && /column|PGRST204/i.test(error.message || "")) {
+      ({ error } = await sb.from("power_reports").insert(base));
+    }
     btn.disabled = false;
     if (error) {
       setFormMsg("Kunne ikke gemme rapporten: " + error.message, "err");
       return;
     }
+    localStorage.setItem("lastReportAt", String(Date.now()));
     await loadReports();
     openPanel(activeStation);
     setFormMsg("Tak! Din rapport er gemt ✅", "ok");
