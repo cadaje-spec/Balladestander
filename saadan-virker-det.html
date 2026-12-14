@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sådan virker BalLadestander.dk – data og målinger</title>
+  <meta name="description" content="Sådan samler BalLadestander.dk reelle ladeeffekter: datakilder, brugerrapporter, median i stedet for gennemsnit, validering og privatliv." />
+  <link rel="canonical" href="https://www.balladestander.dk/saadan-virker-det.html" />
+  <meta property="og:title" content="Sådan virker BalLadestander.dk" />
+  <meta property="og:description" content="Datakilder, brugerrapporter og hvordan vi beregner typiske ladeeffekter." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.balladestander.dk/saadan-virker-det.html" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f1420" />
+  <meta property="og:image" content="https://www.balladestander.dk/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1><a href="/" style="color:inherit;text-decoration:none">Bal<span class="accent">Ladestander</span>.dk</a></h1>
+      <p class="tagline">Får du reelt den effekt, ladestanderen skilter med?</p>
+    </div>
+    <div class="controls">
+      <a href="/" style="color:var(--accent2);text-decoration:none;font-size:0.9rem">← Tilbage til kortet</a>
+      <div class="menu-wrap">
+        <button id="menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+        <nav id="menu" class="menu" hidden>
+          <a href="/">🗺️ Kortet</a>
+          <a href="/artikler.html">📖 Artikler</a>
+          <a href="/saadan-virker-det.html">⚡ Sådan virker det</a>
+          <a href="/#gem-som-app">📲 Gem som app</a>
+          <a href="/disclaimer.html">ℹ️ Om &amp; disclaimer</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="article">
+    <h1>Sådan virker BalLadestander.dk</h1>
+    <p class="lead">BalLadestander.dk kombinerer det officielle register over danske ladepunkter med reelle, brugerrapporterede ladeeffekter. Her forklarer vi, hvor tallene kommer fra, og hvordan vi sørger for, at de holder vand.</p>
+
+    <h2>Skiltet effekt</h2>
+    <p>
+      Oversigten over ladepunkter og deres skiltede effekt kommer fra <a href="https://ditladekort.dk" target="_blank" rel="noopener">Ladekort for Danmark (Drivkraft Danmark)</a> – det nationale AFIR-register. Datasættet hentes automatisk to gange dagligt, så kortet følger registret.
+    </p>
+
+    <h2>Reelle effekter – rapporteret af brugerne</h2>
+    <p>
+      Når man åbner en stander på kortet, kan man indrapportere, hvad man reelt ladede med. Vi beder om <strong>den maksimale ladeeffekt</strong> – det højeste tal, du så i bilens display eller ladeapp under ladningen. Sammen rapporteres:
+    </p>
+    <ul>
+      <li><strong>Batteriniveau</strong> (%) ved målingen – fordi en stander leverer mest ved lav ladning og mindre fra ca. 50 % og frem</li>
+      <li><strong>Om batteriet var forvarmet</strong> – koldt batteri er den hyppigste årsag til lav top-effekt</li>
+      <li><strong>Om andre biler ladede samtidig</strong> – mange kabinetter deler effekten på tværs af standere</li>
+      <li><strong>Bilmodel</strong> (valgfri) – forskellige biler tager imod meget forskellig effekt</li>
+    </ul>
+
+    <h2>Typisk i stedet for gennemsnit</h2>
+    <p>
+      Panelet viser <strong>medianen</strong> af målingerne, ikke gennemsnittet. En enkelt forkert indtastning flytter derfor ikke billedet. Med få målinger er tallet usikkert – med flere bliver "Typisk X kW" mere pålideligt. Derfor viser vi også, hvor mange målinger tallet bygger på.
+    </p>
+
+    <h2>Kvalitetssikring</h2>
+    <ul>
+      <li><strong>Validering:</strong> Man kan ikke rapportere højere effekt end standerens skiltede maksimum</li>
+      <li><strong>Rate limit:</strong> Højst én rapport pr. minut pr. browser</li>
+      <li><strong>Kontekst:</strong> Hver måling vises med batteriniveau, forvarmning og evt. delt effekt, så man selv kan vurdere, hvorfor en måling afviger</li>
+    </ul>
+
+    <h2>Privatliv</h2>
+    <p>
+      Man behøver ikke konto eller login for at rapportere. Vi gemmer kun de felter, du udfylder i formularen (effekt, batteriniveau, flags og evt. bilmodel) og tidspunktet – ingen IP-adresser, positioner eller personlige oplysninger. Din indstilling af effektfilter og din "sidst rapporterede"-tidsstempel ligger kun i din egen browsers localStorage.
+    </p>
+
+    <p>Se også <a href="/disclaimer.html">disclaimer og vilkår</a> eller læs <a href="/hvorfor-lader-min-elbil-langsomt.html">hvorfor ladeeffekten varierer</a>.</p>
+  </main>
+
+  <footer>
+    <p>
+      Ladestandsdata fra <a href="https://ditladekort.dk" target="_blank" rel="noopener">Ladekort for Danmark (Drivkraft Danmark)</a>.
+      Reelle effekter er brugerrapporteret – ingen garanti.
+    </p>
+    <p>
+      Indholdet er vejledende og uden garanti – <a href="/disclaimer.html">læs disclaimer og vilkår</a>.
+    </p>
+    <p class="copyright">© 2026 BalLadestander.dk – Alle rettigheder forbeholdes.</p>
+  </footer>
+  <script src="js/menu.js"></script>
+</body>
+</html>

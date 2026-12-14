@@ -219,6 +219,7 @@
       <div class="nav-row">
         <a href="https://www.google.com/maps/dir/?api=1&destination=${station.AddressInfo.Latitude},${station.AddressInfo.Longitude}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a>
         <a href="https://maps.apple.com/?daddr=${station.AddressInfo.Latitude},${station.AddressInfo.Longitude}&dirflg=d" target="_blank" rel="noopener">Apple Maps</a>
+        <button type="button" id="share-btn" class="nav-share" title="Kopiér link til standeren">🔗 Del</button>
       </div>
       ${rows || '<div class="ratio unknown">Ingen effektdata for denne stander.</div>'}
       ${reportsList}
@@ -254,6 +255,7 @@
 
     document.getElementById("panel").classList.remove("hidden");
     document.getElementById("panel-close").onclick = closePanel;
+    history.replaceState(null, "", `${location.pathname}?station=${encodeURIComponent(activeStation.UUID)}`);
 
     const connSelect = document.getElementById("rf-conn");
     const updateAdvertised = () => {
@@ -264,6 +266,22 @@
     };
     connSelect.addEventListener("change", updateAdvertised);
     updateAdvertised();
+
+    const shareBtn = document.getElementById("share-btn");
+    if (shareBtn) {
+      shareBtn.onclick = async () => {
+        const url = `${location.origin}${location.pathname}?station=${encodeURIComponent(activeStation.UUID)}`;
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: activeStation.AddressInfo.Title || "Ladestander", url });
+            return;
+          }
+          await navigator.clipboard.writeText(url);
+          shareBtn.textContent = "Kopieret ✓";
+          setTimeout(() => (shareBtn.textContent = "🔗 Del"), 2000);
+        } catch (_) {}
+      };
+    }
 
     const socInput = document.getElementById("rf-soc");
     socInput.addEventListener("input", () => {
@@ -276,6 +294,7 @@
   function closePanel() {
     document.getElementById("panel").classList.add("hidden");
     activeStation = null;
+    history.replaceState(null, "", location.pathname);
   }
 
   function showPanelMessage(text) {
@@ -459,7 +478,14 @@
     initAds();
     try {
       await Promise.all([loadStations(), loadReports()]);
-      if (activeStation) openPanel(activeStation);
+      const wantUuid = new URLSearchParams(location.search).get("station");
+      const shared = wantUuid ? stations.find((s) => s.UUID === wantUuid) : null;
+      if (shared) {
+        map.setView([shared.AddressInfo.Latitude, shared.AddressInfo.Longitude], 15);
+        openPanel(shared);
+      } else if (activeStation) {
+        openPanel(activeStation);
+      }
     } catch (err) {
       showPanelMessage("Kunne ikke hente ladestationsdata: " + err.message);
     }
