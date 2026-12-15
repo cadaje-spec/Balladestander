@@ -117,6 +117,39 @@ body {
 .article-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .meta-note { color: var(--muted); font-size: 0.85rem; }
 
+.map-legend {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 800;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.map-legend #legend-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.72rem;
+  color: var(--accent2);
+  cursor: pointer;
+}
+.map-legend ul {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.map-legend ul[hidden] { display: none; }
+.map-legend li { display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.map-legend .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
 .filter { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--muted); }
 
 select, input, button {

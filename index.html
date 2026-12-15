@@ -73,6 +73,16 @@
 
   <main>
     <div id="map"></div>
+    <div id="legend" class="map-legend">
+      <button id="legend-toggle" aria-expanded="true">🎨 Effekt-niveauer</button>
+      <ul id="legend-body">
+        <li><span class="dot" style="background:#60a5fa"></span>AC langsom (≤ 22 kW)</li>
+        <li><span class="dot" style="background:#34d399"></span>AC hurtig / DC lav (≤ 50 kW)</li>
+        <li><span class="dot" style="background:#fbbf24"></span>DC hurtig (≤ 100 kW)</li>
+        <li><span class="dot" style="background:#fb923c"></span>DC hurtig+ (≤ 150 kW)</li>
+        <li><span class="dot" style="background:#f87171"></span>HUC / ultra-hurtig (150+ kW)</li>
+      </ul>
+    </div>
 
     <aside id="panel" class="hidden" aria-label="Ladestationsdetaljer">
       <button id="panel-close" aria-label="Luk">✕</button>

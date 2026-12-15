@@ -15,4 +15,13 @@
     if (!menu.hidden && !menu.contains(e.target)) close();
   });
   menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+
+  const legendToggle = document.getElementById("legend-toggle");
+  const legendBody = document.getElementById("legend-body");
+  if (legendToggle && legendBody) {
+    legendToggle.addEventListener("click", () => {
+      legendBody.hidden = !legendBody.hidden;
+      legendToggle.setAttribute("aria-expanded", String(!legendBody.hidden));
+    });
+  }
 })();
