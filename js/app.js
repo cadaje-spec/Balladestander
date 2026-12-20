@@ -406,6 +406,20 @@
     script.crossOrigin = "anonymous";
     document.head.appendChild(script);
     window.adsbygoogle = window.adsbygoogle || [];
+    ["panel-ad", "footer-ad"].forEach((id) => {
+      const host = document.getElementById(id);
+      if (!host || host.querySelector(".ad-close")) return;
+      host.classList.add("ad-box-wrap");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ad-close";
+      btn.setAttribute("aria-label", "Luk reklame");
+      btn.textContent = "✕";
+      btn.addEventListener("click", () => {
+        host.style.display = "none";
+      });
+      host.prepend(btn);
+    });
     const slots = { "panel-ad": cfg.ADSENSE_SLOT_PANEL, "footer-ad": cfg.ADSENSE_SLOT_FOOTER };
     Object.entries(slots).forEach(([id, slot]) => {
       const host = document.getElementById(id);
